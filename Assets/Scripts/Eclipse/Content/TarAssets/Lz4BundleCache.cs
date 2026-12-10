@@ -56,11 +56,29 @@ namespace Eclipse.Content.TarAssets
         private static string MaterializeCompressed(PackagedArtCatalog.BundleRecord bundle, string cacheRoot)
         {
             string source = CombineStreamingPath(StreamingRoot, bundle.file);
+            string remoteUrl = ContentUpdate.GetBundleDownloadUrl(bundle.file);
+
             if (IsNormalFilePath(source) && File.Exists(source))
             {
-                ValidateCompressed(source, bundle);
-                return source;
+                try
+                {
+                    ValidateCompressed(source, bundle);
+                    return source;
+                }
+                catch
+                {
+                    // Stale or corrupt bundled copy. With a content server configured,
+                    // fall through and download the correct version; otherwise surface
+                    // the original error exactly as before.
+                    if (string.IsNullOrEmpty(remoteUrl))
+                        throw;
+                }
             }
+
+            // Download from the configured content server when the bundle is not
+            // bundled locally (or its bundled copy is stale).
+            if (!string.IsNullOrEmpty(remoteUrl))
+                source = remoteUrl;
 
             string extension = Path.GetExtension(bundle.file);
             string local = Path.Combine(cacheRoot,
