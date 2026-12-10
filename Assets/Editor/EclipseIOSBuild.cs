@@ -13,6 +13,8 @@ public static class EclipseIOSBuild
         PlayerSettings.iOS.appleEnableAutomaticSigning = false;
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         if (scenes.Length == 0) throw new System.Exception("No enabled scenes");
+        // Recompress textures (ASTC) and audio (Vorbis) for a smaller installed app.
+        EclipseIOSSize.Apply();
         // Keep Unity player data compressed on the device after the IPA is unpacked.
         var report = BuildPipeline.BuildPlayer(scenes, "build/iOS", BuildTarget.iOS, BuildOptions.CompressWithLz4HC);
         if (report.summary.result != BuildResult.Succeeded)
