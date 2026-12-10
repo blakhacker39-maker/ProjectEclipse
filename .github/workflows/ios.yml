@@ -19,6 +19,12 @@ jobs:
             echo "::error::Configure Unity license and account secrets before building."
             exit 1
           fi
+      - name: Install Unity Editor using standalone CLI
+        run: |
+          brew install --cask unity-cli
+          unity install 2022.3.62f3 -c 96770f904ca7 -m ios -a arm64 --accept-eula --yes
+          unity editors -i
+          test -x /Applications/Unity/Hub/Editor/2022.3.62f3/Unity.app/Contents/MacOS/Unity
       - name: Export Xcode project
         uses: game-ci/unity-builder@v4
         env:
