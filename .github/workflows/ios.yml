@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +22,7 @@ jobs:
       - name: Install Unity Editor using standalone CLI
         run: |
           brew install --cask unity-cli
-          unity install 2022.3.62f3 -c 96770f904ca7 -m ios -a arm64 --accept-eula --yes
+          unity install 2022.3.62f3 -c 96770f904ca7 -m ios -a "$(uname -m)" --accept-eula --yes
           unity editors -i
           test -x /Applications/Unity/Hub/Editor/2022.3.62f3/Unity.app/Contents/MacOS/Unity
       - name: Export Xcode project
