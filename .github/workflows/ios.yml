@@ -45,6 +45,24 @@ jobs:
           mkdir -p Payload
           cp -R "$APP" Payload/
           zip -qry ProjectEclipse-unsigned.ipa Payload
+      - name: Report iOS package sizes
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          ipa = Path("ProjectEclipse-unsigned.ipa")
+          with ZipFile(ipa) as archive:
+              files = [entry for entry in archive.infolist() if not entry.is_dir()]
+              unpacked = sum(entry.file_size for entry in files)
+              print("### iOS package size")
+              print(f"- IPA archive: {ipa.stat().st_size:,} bytes")
+              print(f"- Unpacked app files: {unpacked:,} bytes")
+              print()
+              print("Largest app files by unpacked size:")
+              for entry in sorted(files, key=lambda item: item.file_size, reverse=True)[:5]:
+                  print(f"- {entry.file_size:,} bytes | `{entry.filename}`")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: ProjectEclipse-unsigned
