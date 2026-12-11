@@ -1,3 +1,4 @@
+using Eclipse.Content.TarAssets;
 using Nekki.SF2.Core.Exceptions;
 using Nekki.SF2.Core.Network;
 using UnityEngine;
@@ -25,6 +26,8 @@ namespace Nekki.SF2.GUI.Scenes
 		private LockScreen _lockScreenPrefab;
 
 		private static bool PIHEPFHMJHJ;
+		private bool updateContent;
+		private bool contentCheckStarted;
 
 		public override ScreenType PNAJHDBDDLP
 		{
@@ -68,6 +71,7 @@ namespace Nekki.SF2.GUI.Scenes
 		protected override void Init(object data)
 		{
 			base.Init(data);
+			updateContent = ContentUpdate.Enabled;
 			Application.runInBackground = true;
 			CDCHAOBEMKH = true;
 			HOCNNFGOMHL = PIHEPFHMJHJ;
@@ -82,6 +86,16 @@ namespace Nekki.SF2.GUI.Scenes
 
 		private void Update()
 		{
+			if (updateContent && !ContentUpdate.Ready)
+			{
+				if (!contentCheckStarted)
+				{
+					contentCheckStarted = true;
+					StartCoroutine(ContentUpdate.Prepare());
+				}
+				return;
+			}
+
 			if (EOKFGFADIIH)
 			{
 				Clear();
@@ -119,6 +133,22 @@ namespace Nekki.SF2.GUI.Scenes
 			{
 				EOKFGFADIIH = true;
 			}
+		}
+
+		private void OnGUI()
+		{
+			if (!updateContent || ContentUpdate.Ready || !contentCheckStarted) return;
+			var previousMatrix = GUI.matrix;
+			float scale = Mathf.Max(1f, Mathf.Min(Screen.width / 640f, Screen.height / 360f));
+			GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+			float width = Mathf.Min(460f, Screen.width / scale - 32f);
+			GUILayout.BeginArea(new Rect((Screen.width / scale - width) / 2f,
+				Screen.height / scale / 2f - 55f, width, 110f), GUI.skin.box);
+			GUILayout.Label(ContentUpdate.Status ?? "Checking for content updates...");
+			if (!ContentUpdate.Checking && GUILayout.Button("Retry", GUILayout.Height(32f)))
+				contentCheckStarted = false;
+			GUILayout.EndArea();
+			GUI.matrix = previousMatrix;
 		}
 
 		public void Restart()

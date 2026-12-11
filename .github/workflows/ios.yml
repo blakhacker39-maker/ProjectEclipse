@@ -1,6 +1,10 @@
 name: Experimental unsigned iOS build
 on:
   workflow_dispatch:
+    inputs:
+      content_url:
+        description: Optional HTTPS content URL for this build
+        type: string
 jobs:
   build:
     runs-on: macos-15-intel
@@ -36,6 +40,9 @@ jobs:
           targetPlatform: iOS
           buildMethod: EclipseIOSBuild.Export
       - name: Compile unsigned app
+        env:
+          ECLIPSE_CONTENT_URL: ${{ inputs.content_url || vars.ECLIPSE_CONTENT_URL }}
+          ECLIPSE_DEFERRED_BUNDLES: ${{ vars.ECLIPSE_DEFERRED_BUNDLES }}
         run: |
           PROJECT=$(find build -name Unity-iPhone.xcodeproj -print -quit)
           test -n "$PROJECT"
@@ -44,6 +51,8 @@ jobs:
           test -n "$APP"
           mkdir -p Payload
           cp -R "$APP" Payload/
+          python3 Tools/PrepareIOSContent.py configure-app --app "Payload/$(basename "$APP")" \
+            --base-url "$ECLIPSE_CONTENT_URL" --defer "$ECLIPSE_DEFERRED_BUNDLES"
           zip -qry ProjectEclipse-unsigned.ipa Payload
       - name: Report iOS package sizes
         run: |

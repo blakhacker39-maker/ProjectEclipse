@@ -17,6 +17,10 @@ namespace Eclipse.Content.TarAssets
             if (bundle == null || string.IsNullOrEmpty(bundle.file))
                 throw new InvalidDataException("TAR asset bundle record has no file.");
 
+            string remoteTar;
+            if (ContentUpdate.TryGetTar(bundle.file, out remoteTar))
+                return remoteTar;
+
             string cacheRoot = Path.Combine(Application.persistentDataPath, CacheDirectoryName);
             Directory.CreateDirectory(cacheRoot);
             string key = !string.IsNullOrEmpty(bundle.sha256) ? bundle.sha256 : SafeFileName(bundle.file);
@@ -24,27 +28,32 @@ namespace Eclipse.Content.TarAssets
             if (ValidCachedTar(tarPath, bundle.unpackedSize))
                 return tarPath;
 
-            string compressedPath = MaterializeCompressed(bundle, cacheRoot);
+            DecodeTar(MaterializeCompressed(bundle, cacheRoot), tarPath, bundle);
+            return tarPath;
+        }
+
+        internal static void InstallDownloadedTar(string compressedPath, string tarPath, PackagedArtCatalog.BundleRecord bundle)
+        {
+            ValidateCompressed(compressedPath, bundle);
+            DecodeTar(compressedPath, tarPath, bundle);
+        }
+
+        private static void DecodeTar(string compressedPath, string tarPath, PackagedArtCatalog.BundleRecord bundle)
+        {
             string temporaryTar = tarPath + ".tmp";
             TryDelete(temporaryTar);
             try
             {
-                using (FileStream source = File.Open(compressedPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (FileStream source = File.OpenRead(compressedPath))
                 using (FileStream target = File.Open(temporaryTar, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                     Lz4FrameDecoder.Decode(source, target, bundle.unpackedSize);
 
-                if (bundle.unpackedSize > 0 && new FileInfo(temporaryTar).Length != bundle.unpackedSize)
-                    throw new InvalidDataException("Decompressed TAR size mismatch: " + bundle.file);
-
-                // Parsing here proves the stream produced a structurally valid archive before caching it.
                 TarArchive.Open(temporaryTar);
                 ReplaceFile(temporaryTar, tarPath);
-                return tarPath;
             }
-            catch
+            finally
             {
                 TryDelete(temporaryTar);
-                throw;
             }
         }
 
@@ -56,29 +65,11 @@ namespace Eclipse.Content.TarAssets
         private static string MaterializeCompressed(PackagedArtCatalog.BundleRecord bundle, string cacheRoot)
         {
             string source = CombineStreamingPath(StreamingRoot, bundle.file);
-            string remoteUrl = ContentUpdate.GetBundleDownloadUrl(bundle.file);
-
             if (IsNormalFilePath(source) && File.Exists(source))
             {
-                try
-                {
-                    ValidateCompressed(source, bundle);
-                    return source;
-                }
-                catch
-                {
-                    // Stale or corrupt bundled copy. With a content server configured,
-                    // fall through and download the correct version; otherwise surface
-                    // the original error exactly as before.
-                    if (string.IsNullOrEmpty(remoteUrl))
-                        throw;
-                }
+                ValidateCompressed(source, bundle);
+                return source;
             }
-
-            // Download from the configured content server when the bundle is not
-            // bundled locally (or its bundled copy is stale).
-            if (!string.IsNullOrEmpty(remoteUrl))
-                source = remoteUrl;
 
             string extension = Path.GetExtension(bundle.file);
             string local = Path.Combine(cacheRoot,
@@ -184,7 +175,7 @@ namespace Eclipse.Content.TarAssets
             File.Move(source, destination);
         }
 
-        private static void TryDelete(string path)
+        internal static void TryDelete(string path)
         {
             try { if (File.Exists(path)) File.Delete(path); }
             catch { }
