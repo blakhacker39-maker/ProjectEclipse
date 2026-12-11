@@ -536,6 +536,9 @@ public class Fight
 		_Camera.AddEventListener(0, MOFKFJCIBGC);
 		_Camera.AddEventListener(1, OCFDPNKALIJ);
 		FKFNHGJNIAA();
+#if UNITY_IOS && !UNITY_EDITOR
+		UnityEngine.Debug.Log("[IOS-DOJO] models initialized");
+#endif
 		MKCLBJEIIHN = true;
 		this.preFight = preFight;
 		if (this.preFight != null)
@@ -561,8 +564,18 @@ public class Fight
 		}
 		else
 		{
+
+#if UNITY_IOS && !UNITY_EDITOR
+		UnityEngine.Debug.Log("[IOS-DOJO] before menu music");
+#endif
 			SoundController.KHPHDKFDCLL();
+#if UNITY_IOS && !UNITY_EDITOR
+		UnityEngine.Debug.Log("[IOS-DOJO] after menu music / before punchbag");
+#endif
 			StartPunchbag();
+#if UNITY_IOS && !UNITY_EDITOR
+		UnityEngine.Debug.Log("[IOS-DOJO] after punchbag");
+#endif
 		}
 		GameUtils.CEPJBBGGMDP(1);
 		if (!AssemblyController.JEEFAGGMFCK())
@@ -571,6 +584,9 @@ public class Fight
 		}
 		OMBDLIKCNIP = false;
 		ModelAi.set_AiOn(true);
+#if UNITY_IOS && !UNITY_EDITOR
+		UnityEngine.Debug.Log("[IOS-DOJO] Fight constructor complete");
+#endif
 	}
 
 	public bool PDINEPNPDFI()
@@ -1949,6 +1965,9 @@ public class Fight
 				if (gELPMIAIGDF.get_Type() == ActionAnimation.FADAJCEEKIO.CREATE_MODEL)
 				{
 					ActionCreateModel kPFLDMNAFAP = (ActionCreateModel)gELPMIAIGDF;
+					#if UNITY_IOS && !UNITY_EDITOR
+					UnityEngine.Debug.Log("[IOS-DOJO] preload effect: " + pJAHIOELGGD.Name + " / " + kPFLDMNAFAP.AEGHBDJDPNA());
+					#endif
 					Model fGCODGKLHED = LBNICNOLFGO(ACENLMONNPA, kPFLDMNAFAP.DJBOFEEKJMP(), kPFLDMNAFAP.AEGHBDJDPNA());
 					EILHKFPKMOF(fGCODGKLHED);
 					HCPGFOCGDAA.Remove(fGCODGKLHED);
@@ -1991,8 +2010,18 @@ public class Fight
 	{
 		_playerModel = AddModel(NMNCKBPFCCP);
 		CKNCPOABFBO = AddModel(AKBNKDBHCEO);
+
+#if UNITY_IOS && !UNITY_EDITOR
+		UnityEngine.Debug.Log("[IOS-DOJO] before tactics");
+#endif
 		HFGBKBKNCOB();
+#if UNITY_IOS && !UNITY_EDITOR
+		UnityEngine.Debug.Log("[IOS-DOJO] after tactics / before effects");
+#endif
 		PreloadEffects();
+#if UNITY_IOS && !UNITY_EDITOR
+		UnityEngine.Debug.Log("[IOS-DOJO] after effects");
+#endif
 	}
 
 	private Model AddModel(ModelParameters JCICKLIMBEF)
