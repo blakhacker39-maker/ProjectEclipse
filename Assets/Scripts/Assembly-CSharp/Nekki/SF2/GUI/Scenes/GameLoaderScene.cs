@@ -3,6 +3,7 @@ using Nekki.SF2.Core.Exceptions;
 using Nekki.SF2.Core.Network;
 using UnityEngine;
 using UnityEngine.Video;
+using UnityGui = UnityEngine.GUI;
 
 namespace Nekki.SF2.GUI.Scenes
 {
@@ -138,17 +139,17 @@ namespace Nekki.SF2.GUI.Scenes
 		private void OnGUI()
 		{
 			if (!updateContent || ContentUpdate.Ready || !contentCheckStarted) return;
-			var previousMatrix = GUI.matrix;
+			var previousMatrix = UnityGui.matrix;
 			float scale = Mathf.Max(1f, Mathf.Min(Screen.width / 640f, Screen.height / 360f));
-			GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+			UnityGui.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 			float width = Mathf.Min(460f, Screen.width / scale - 32f);
 			GUILayout.BeginArea(new Rect((Screen.width / scale - width) / 2f,
-				Screen.height / scale / 2f - 55f, width, 110f), GUI.skin.box);
+				Screen.height / scale / 2f - 55f, width, 110f), UnityGui.skin.box);
 			GUILayout.Label(ContentUpdate.Status ?? "Checking for content updates...");
 			if (!ContentUpdate.Checking && GUILayout.Button("Retry", GUILayout.Height(32f)))
 				contentCheckStarted = false;
 			GUILayout.EndArea();
-			GUI.matrix = previousMatrix;
+			UnityGui.matrix = previousMatrix;
 		}
 
 		public void Restart()
